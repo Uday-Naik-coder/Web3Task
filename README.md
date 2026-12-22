@@ -2,7 +2,8 @@
 
 A full-stack multiplayer drawing & guessing game inspired by skribbl.io, built with **MongoDB, Express, React (Vite, JavaScript), Node.js, and Socket.IO** — architected for **single-service deployment on Render**.
 
-> **Live URL:** _Pending Render activation — connect this repository via [Render Blueprint (`render.yaml`)](#render-deployment-single-service) to publish the live URL._
+> **Live URL:** https://web3task-te0t.onrender.com  
+> **Health Check:** https://web3task-te0t.onrender.com/health
 
 ---
 
