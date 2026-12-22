@@ -7,6 +7,8 @@ import express from 'express';
 import cors from 'cors';
 import { Server } from 'socket.io';
 import { logger } from './utils/logger.js';
+import { connectDB, disconnectDB, isDbConnected } from './utils/db.js';
+import { ensureWordsSeeded } from './words/seed.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -50,6 +52,7 @@ export function createAppServer(options = {}) {
     res.status(200).json({
       status: 'ok',
       env: NODE_ENV,
+      dbConnected: isDbConnected(),
       uptime: Math.floor(process.uptime()),
       timestamp: new Date().toISOString(),
     });
@@ -97,9 +100,16 @@ const isDirectRun =
 if (isDirectRun) {
   const { httpServer, io, port } = createAppServer();
 
-  httpServer.listen(port, '0.0.0.0', () => {
-    logger.info('server_started', { port, env: NODE_ENV });
-  });
+  (async () => {
+    const dbOk = await connectDB();
+    if (dbOk) {
+      await ensureWordsSeeded();
+    }
+
+    httpServer.listen(port, '0.0.0.0', () => {
+      logger.info('server_started', { port, env: NODE_ENV, dbConnected: dbOk });
+    });
+  })();
 
   let shuttingDown = false;
   const shutdown = (signal) => {
@@ -107,7 +117,10 @@ if (isDirectRun) {
     shuttingDown = true;
     logger.info('server_shutdown_start', { signal });
 
-    io.close(() => {
+    io.close(async () => {
+      await disconnectDB().catch((err) =>
+        logger.error('mongodb_disconnect_error', { error: err.message })
+      );
       httpServer.close(() => {
         logger.info('server_shutdown_complete');
         process.exit(0);
