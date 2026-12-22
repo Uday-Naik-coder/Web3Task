@@ -18,6 +18,7 @@ export default function RoomPage() {
   const [joining, setJoining] = useState(false);
   const [starting, setStarting] = useState(false);
   const [needsJoinPrompt, setNeedsJoinPrompt] = useState(false);
+  const [bufferedStrokes, setBufferedStrokes] = useState(null);
 
   const stateVersionRef = useRef(location.state?.initialState?.stateVersion || 0);
   const joinedRef = useRef(Boolean(location.state?.initialState));
@@ -132,6 +133,12 @@ export default function RoomPage() {
       );
     };
 
+    const onDrawDataBuffer = (payload) => {
+      if (payload?.type === 'replay' && Array.isArray(payload.strokes)) {
+        setBufferedStrokes(payload.strokes);
+      }
+    };
+
     const onError = (err) => {
       if (err?.message) {
         addToast(err.message, 'error', 3000);
@@ -144,6 +151,7 @@ export default function RoomPage() {
     socket.on('player_disconnected', onPlayerDisconnected);
     socket.on('player_reconnected', onPlayerReconnected);
     socket.on('host_changed', onHostChanged);
+    socket.on('draw_data', onDrawDataBuffer);
     socket.on('error_message', onError);
 
     return () => {
@@ -153,6 +161,7 @@ export default function RoomPage() {
       socket.off('player_disconnected', onPlayerDisconnected);
       socket.off('player_reconnected', onPlayerReconnected);
       socket.off('host_changed', onHostChanged);
+      socket.off('draw_data', onDrawDataBuffer);
       socket.off('error_message', onError);
     };
   }, [socket, normalizedCode, sessionId, applyRoomState, addToast]);
@@ -178,6 +187,8 @@ export default function RoomPage() {
       navigate('/');
     });
   };
+
+  const clearBufferedStrokes = useCallback(() => setBufferedStrokes(null), []);
 
   if (needsJoinPrompt && !roomState) {
     return <Home prefillCode={normalizedCode} />;
@@ -224,6 +235,8 @@ export default function RoomPage() {
       isDrawer={isDrawer}
       hasGuessed={hasGuessed}
       secretWord={isDrawer || hasGuessed ? roomState.game?.maskedWord : ''}
+      initialStrokes={bufferedStrokes}
+      onClearInitialStrokes={clearBufferedStrokes}
       soundEnabled={true}
       onToggleSound={() => {}}
       onLeave={handleLeave}
