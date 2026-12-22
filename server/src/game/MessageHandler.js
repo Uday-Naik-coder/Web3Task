@@ -1,13 +1,16 @@
 import crypto from 'node:crypto';
 import { Player } from './Player.js';
 import {
+  containsSecretWord,
   isValidRoomCode,
   isValidSessionId,
   normalizeRoomCode,
+  normalizeWord,
   sanitizeBrushSize,
   sanitizeColor,
   sanitizePlayerName,
   sanitizePoint,
+  sanitizeText,
   sanitizeToolType,
   clampInt,
   RateLimiter,
@@ -73,6 +76,8 @@ export class MessageHandler {
     socket.on('draw_end', (payload) => this.handleDrawEnd(socket, payload));
     socket.on('canvas_clear', (ack) => this.handleCanvasClear(socket, ack));
     socket.on('draw_undo', (ack) => this.handleDrawUndo(socket, ack));
+    socket.on('guess', (payload, ack) => this.handleGuess(socket, payload, ack));
+    socket.on('chat', (payload, ack) => this.handleChat(socket, payload, ack));
   }
 
   getActiveContext(socket) {
@@ -508,6 +513,238 @@ export class MessageHandler {
       stateVersion: room.stateVersion,
     });
     if (typeof ack === 'function') ack({ ok: true, removedStrokeId: payload.removedStrokeId });
+  }
+
+  isCloseGuess(guessNorm, secretNorm) {
+    if (!guessNorm || !secretNorm || secretNorm.length < 4) return false;
+    if (Math.abs(guessNorm.length - secretNorm.length) > 1) return false;
+    const m = guessNorm.length;
+    const n = secretNorm.length;
+    const dp = Array.from({ length: m + 1 }, () => new Array(n + 1).fill(0));
+    for (let i = 0; i <= m; i++) dp[i][0] = i;
+    for (let j = 0; j <= n; j++) dp[0][j] = j;
+    for (let i = 1; i <= m; i++) {
+      for (let j = 1; j <= n; j++) {
+        const cost = guessNorm[i - 1] === secretNorm[j - 1] ? 0 : 1;
+        dp[i][j] = Math.min(dp[i - 1][j] + 1, dp[i][j - 1] + 1, dp[i - 1][j - 1] + cost);
+      }
+    }
+    return dp[m][n] === 1;
+  }
+
+  handleGuess(socket, payload = {}, ack) {
+    if (!this.checkRateLimit(socket, 'chat_guess', 10, 3000, ack)) return;
+
+    const { room, player, sessionId } = this.getActiveContext(socket);
+    if (!room || !player) {
+      return this.emitError(socket, 'NOT_IN_ROOM', 'Join a room first.', ack);
+    }
+
+    const rawText = typeof payload === 'string' ? payload : payload?.guess ?? payload?.text ?? '';
+    const text = sanitizeText(rawText, 120);
+    if (!text) {
+      return this.emitError(socket, 'EMPTY_MESSAGE', 'Enter a guess.', ack);
+    }
+
+    return this.processGuess(socket, room, player, sessionId, text, ack);
+  }
+
+  processGuess(socket, room, player, sessionId, text, ack) {
+    // Outside active drawing, route as regular chat
+    if (room.game.phase !== 'drawing' || !room.game.secretWord) {
+      return this.deliverPublicChat(room, player, text, ack);
+    }
+
+    if (room.game.isDrawer(sessionId)) {
+      socket.emit('guess_result', {
+        correct: false,
+        blocked: true,
+        message: 'You cannot guess while drawing.',
+      });
+      if (typeof ack === 'function') ack({ ok: false, blocked: true });
+      return;
+    }
+
+    if (player.hasGuessed) {
+      return this.deliverPrivateGuessedChat(room, player, text, ack);
+    }
+
+    const guessNorm = normalizeWord(text);
+    const secretNorm = normalizeWord(room.game.secretWord);
+
+    if (guessNorm === secretNorm) {
+      const awarded = room.game.awardCorrectGuess(player);
+      if (!awarded) {
+        if (typeof ack === 'function') ack({ ok: false });
+        return;
+      }
+
+      socket.join(room.getGuessedChannelName());
+
+      // Private confirmation to the guesser (reveals confirmed word)
+      socket.emit('guess_result', {
+        correct: true,
+        self: true,
+        playerId: sessionId,
+        playerName: player.name,
+        order: awarded.order,
+        points: awarded.guesserPoints,
+        drawerPoints: awarded.drawerPoints,
+        word: room.game.secretWord,
+        players: room.getPlayersList(),
+        stateVersion: room.stateVersion,
+      });
+
+      // Notify everyone else WITHOUT revealing the secret word
+      socket.to(room.getSocketRoomName()).emit('guess_result', {
+        correct: true,
+        self: false,
+        playerId: sessionId,
+        playerName: player.name,
+        order: awarded.order,
+        points: awarded.guesserPoints,
+        drawerPoints: awarded.drawerPoints,
+        players: room.getPlayersList(),
+        stateVersion: room.stateVersion,
+      });
+
+      const sysMsg = {
+        id: crypto.randomUUID(),
+        type: 'correct',
+        playerId: sessionId,
+        playerName: player.name,
+        text: `${player.name} guessed the word! (+${awarded.guesserPoints})`,
+        timestamp: Date.now(),
+        private: false,
+      };
+      room.addChatMessage(sysMsg);
+      room.broadcast('chat_message', sysMsg);
+
+      logger.info('correct_guess', {
+        roomId: room.id,
+        sessionId,
+        order: awarded.order,
+        points: awarded.guesserPoints,
+      });
+
+      if (awarded.allGuessed) {
+        room.game.endRound('all_guessed');
+      } else {
+        room.broadcastGameState();
+      }
+
+      if (typeof ack === 'function') {
+        ack({ ok: true, correct: true, points: awarded.guesserPoints });
+      }
+      return;
+    }
+
+    // Wrong guess — check if close (1 edit away) and avoid leaking secret word
+    if (containsSecretWord(text, room.game.secretWord)) {
+      socket.emit('guess_result', {
+        correct: false,
+        close: true,
+        message: 'Very close! Try typing just the word.',
+      });
+      if (typeof ack === 'function') ack({ ok: true, correct: false, close: true });
+      return;
+    }
+
+    const close = this.isCloseGuess(guessNorm, secretNorm);
+    const chatMsg = this.createUserChatMessage(player, text, false);
+    room.addChatMessage(chatMsg);
+    room.broadcast('chat_message', chatMsg);
+
+    socket.emit('guess_result', {
+      correct: false,
+      close,
+      message: close ? `"${text}" is close!` : null,
+    });
+
+    if (typeof ack === 'function') {
+      ack({ ok: true, correct: false, close });
+    }
+  }
+
+  handleChat(socket, payload = {}, ack) {
+    if (!this.checkRateLimit(socket, 'chat_guess', 10, 3000, ack)) return;
+
+    const { room, player, sessionId } = this.getActiveContext(socket);
+    if (!room || !player) {
+      return this.emitError(socket, 'NOT_IN_ROOM', 'Join a room first.', ack);
+    }
+
+    const rawText = typeof payload === 'string' ? payload : payload?.text ?? payload?.message ?? '';
+    const text = sanitizeText(rawText, 160);
+    if (!text) {
+      return this.emitError(socket, 'EMPTY_MESSAGE', 'Message cannot be empty.', ack);
+    }
+
+    if (room.game.phase === 'drawing' && room.game.secretWord) {
+      // Block drawer from accidentally leaking the secret word
+      if (room.game.isDrawer(sessionId)) {
+        if (containsSecretWord(text, room.game.secretWord)) {
+          socket.emit('chat_message', {
+            id: crypto.randomUUID(),
+            type: 'system',
+            text: 'Your message was blocked because it contains the secret word.',
+            timestamp: Date.now(),
+            private: true,
+          });
+          if (typeof ack === 'function') ack({ ok: false, blocked: true });
+          return;
+        }
+        // Drawer chats stay in the private guessed channel so they don't give hints to unguessed players
+        return this.deliverPrivateGuessedChat(room, player, text, ack);
+      }
+
+      // Players who already guessed chat privately among themselves + drawer
+      if (player.hasGuessed) {
+        return this.deliverPrivateGuessedChat(room, player, text, ack);
+      }
+
+      // Route unguessed players' messages through guess checker (exact match awards points!)
+      return this.processGuess(socket, room, player, sessionId, text, ack);
+    }
+
+    return this.deliverPublicChat(room, player, text, ack);
+  }
+
+  createUserChatMessage(player, text, isPrivate = false) {
+    return {
+      id: crypto.randomUUID(),
+      type: isPrivate ? 'guessed_chat' : 'chat',
+      playerId: player.sessionId,
+      playerName: player.name,
+      avatar: player.avatar,
+      text,
+      timestamp: Date.now(),
+      private: isPrivate,
+    };
+  }
+
+  deliverPublicChat(room, player, text, ack) {
+    const msg = this.createUserChatMessage(player, text, false);
+    room.addChatMessage(msg);
+    room.broadcast('chat_message', msg);
+    if (typeof ack === 'function') ack({ ok: true });
+  }
+
+  deliverPrivateGuessedChat(room, player, text, ack) {
+    const msg = this.createUserChatMessage(player, text, true);
+    room.addChatMessage(msg);
+
+    const recipients = new Set();
+    for (const p of room.players.values()) {
+      if (!p.connected || !p.socketId) continue;
+      if (p.hasGuessed || room.game.isDrawer(p.sessionId)) {
+        recipients.add(p.socketId);
+      }
+    }
+    for (const socketId of recipients) {
+      this.io.to(socketId).emit('chat_message', msg);
+    }
+    if (typeof ack === 'function') ack({ ok: true, private: true });
   }
 
   handleLeaveRoom(socket, ack) {
