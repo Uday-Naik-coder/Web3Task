@@ -4,8 +4,11 @@ import {
   isValidRoomCode,
   isValidSessionId,
   normalizeRoomCode,
+  sanitizeBrushSize,
   sanitizeColor,
   sanitizePlayerName,
+  sanitizePoint,
+  sanitizeToolType,
   clampInt,
   RateLimiter,
 } from '../utils/validate.js';
@@ -65,6 +68,11 @@ export class MessageHandler {
     socket.on('start_game', (ack) => this.handleStartGame(socket, ack));
     socket.on('word_chosen', (payload, ack) => this.handleWordChosen(socket, payload, ack));
     socket.on('play_again', (ack) => this.handlePlayAgain(socket, ack));
+    socket.on('draw_start', (payload, ack) => this.handleDrawStart(socket, payload, ack));
+    socket.on('draw_move', (payload) => this.handleDrawMove(socket, payload));
+    socket.on('draw_end', (payload) => this.handleDrawEnd(socket, payload));
+    socket.on('canvas_clear', (ack) => this.handleCanvasClear(socket, ack));
+    socket.on('draw_undo', (ack) => this.handleDrawUndo(socket, ack));
   }
 
   getActiveContext(socket) {
@@ -348,6 +356,158 @@ export class MessageHandler {
 
     room.game.resetToLobby();
     if (typeof ack === 'function') ack({ ok: true });
+  }
+
+  verifyDrawer(socket, ack, silent = false) {
+    const { room, sessionId } = this.getActiveContext(socket);
+    if (!room) {
+      if (!silent) this.emitError(socket, 'NOT_IN_ROOM', 'Join a room first.', ack);
+      return null;
+    }
+    if (room.game.phase !== 'drawing') {
+      if (!silent) this.emitError(socket, 'INVALID_PHASE', 'Drawing is only allowed during the drawing phase.', ack);
+      return null;
+    }
+    if (!room.game.isDrawer(sessionId)) {
+      if (!silent) this.emitError(socket, 'FORBIDDEN', 'Only the current drawer can draw.', ack);
+      return null;
+    }
+    return { room, sessionId };
+  }
+
+  handleDrawStart(socket, payload = {}, ack) {
+    if (!this.checkRateLimit(socket, 'draw_ctrl', 40, 1000, ack)) return;
+    const ctx = this.verifyDrawer(socket, ack);
+    if (!ctx) return;
+
+    const { room, sessionId } = ctx;
+    const rawId = typeof payload?.strokeId === 'string' ? payload.strokeId.trim().slice(0, 64) : '';
+    const strokeId = rawId || crypto.randomUUID();
+    const startPoint = sanitizePoint(payload?.point || (Array.isArray(payload?.points) ? payload.points[0] : null));
+    if (!startPoint) {
+      return this.emitError(socket, 'INVALID_PAYLOAD', 'Invalid stroke start coordinates.', ack);
+    }
+
+    const stroke = {
+      strokeId,
+      playerId: sessionId,
+      color: sanitizeColor(payload?.color),
+      brushSize: sanitizeBrushSize(payload?.brushSize),
+      toolType: sanitizeToolType(payload?.toolType),
+      points: [startPoint],
+      completed: false,
+    };
+
+    room.addStroke(stroke);
+    socket.to(room.getSocketRoomName()).emit('draw_start', stroke);
+    if (typeof ack === 'function') ack({ ok: true, strokeId });
+  }
+
+  handleDrawMove(socket, payload = {}) {
+    if (!this.rateLimiter.allow(socket.id, 'draw_move', 160, 1000)) return;
+    const ctx = this.verifyDrawer(socket, null, true);
+    if (!ctx) return;
+
+    const { room } = ctx;
+    const strokeId = typeof payload?.strokeId === 'string' ? payload.strokeId.trim().slice(0, 64) : '';
+    if (!strokeId) return;
+
+    const stroke = room.getStroke(strokeId);
+    if (!stroke || stroke.completed || stroke.playerId !== ctx.sessionId) return;
+
+    const rawPoints = Array.isArray(payload?.points)
+      ? payload.points.slice(0, 80)
+      : payload?.point
+        ? [payload.point]
+        : [];
+
+    const validPoints = [];
+    for (const raw of rawPoints) {
+      if (stroke.points.length + validPoints.length >= 2000) break;
+      const pt = sanitizePoint(raw);
+      if (pt) validPoints.push(pt);
+    }
+    if (validPoints.length === 0) return;
+
+    stroke.points.push(...validPoints);
+    socket.to(room.getSocketRoomName()).emit('draw_move', {
+      strokeId,
+      points: validPoints,
+    });
+  }
+
+  handleDrawEnd(socket, payload = {}) {
+    if (!this.rateLimiter.allow(socket.id, 'draw_ctrl', 60, 1000)) return;
+    const ctx = this.verifyDrawer(socket, null, true);
+    if (!ctx) return;
+
+    const { room } = ctx;
+    const strokeId = typeof payload?.strokeId === 'string' ? payload.strokeId.trim().slice(0, 64) : '';
+    if (!strokeId) return;
+
+    const stroke = room.getStroke(strokeId);
+    if (!stroke || stroke.playerId !== ctx.sessionId) return;
+
+    // Flush any trailing points attached to draw_end
+    if (Array.isArray(payload?.points) && payload.points.length > 0) {
+      const trailing = [];
+      for (const raw of payload.points.slice(0, 80)) {
+        if (stroke.points.length + trailing.length >= 2000) break;
+        const pt = sanitizePoint(raw);
+        if (pt) trailing.push(pt);
+      }
+      if (trailing.length > 0) {
+        stroke.points.push(...trailing);
+        socket.to(room.getSocketRoomName()).emit('draw_move', {
+          strokeId,
+          points: trailing,
+        });
+      }
+    }
+
+    stroke.completed = true;
+    room.bumpVersion();
+    socket.to(room.getSocketRoomName()).emit('draw_end', {
+      strokeId,
+      completed: true,
+    });
+  }
+
+  handleCanvasClear(socket, ack) {
+    if (!this.checkRateLimit(socket, 'room_admin', 15, 5000, ack)) return;
+    const ctx = this.verifyDrawer(socket, ack);
+    if (!ctx) return;
+
+    const { room } = ctx;
+    room.clearStrokes();
+    room.broadcast('canvas_clear', { stateVersion: room.stateVersion });
+    room.broadcast('draw_data', {
+      type: 'sync',
+      strokes: [],
+      stateVersion: room.stateVersion,
+    });
+    if (typeof ack === 'function') ack({ ok: true });
+  }
+
+  handleDrawUndo(socket, ack) {
+    if (!this.checkRateLimit(socket, 'room_admin', 20, 5000, ack)) return;
+    const ctx = this.verifyDrawer(socket, ack);
+    if (!ctx) return;
+
+    const { room } = ctx;
+    const removed = room.undoLastCompletedStroke();
+    const payload = {
+      removedStrokeId: removed?.strokeId || null,
+      strokes: room.strokes,
+      stateVersion: room.stateVersion,
+    };
+    room.broadcast('draw_undo', payload);
+    room.broadcast('draw_data', {
+      type: 'sync',
+      strokes: room.strokes,
+      stateVersion: room.stateVersion,
+    });
+    if (typeof ack === 'function') ack({ ok: true, removedStrokeId: payload.removedStrokeId });
   }
 
   handleLeaveRoom(socket, ack) {
