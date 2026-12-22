@@ -1,186 +1,902 @@
 [
-  { "text": "apple", "category": "food", "difficulty": 1 },
-  { "text": "banana", "category": "food", "difficulty": 1 },
-  { "text": "pizza", "category": "food", "difficulty": 1 },
-  { "text": "burger", "category": "food", "difficulty": 1 },
-  { "text": "cupcake", "category": "food", "difficulty": 1 },
-  { "text": "ice cream", "category": "food", "difficulty": 1 },
-  { "text": "donut", "category": "food", "difficulty": 1 },
-  { "text": "taco", "category": "food", "difficulty": 1 },
-  { "text": "sushi", "category": "food", "difficulty": 2 },
-  { "text": "pancake", "category": "food", "difficulty": 1 },
-  { "text": "watermelon", "category": "food", "difficulty": 1 },
-  { "text": "strawberry", "category": "food", "difficulty": 1 },
-  { "text": "pineapple", "category": "food", "difficulty": 2 },
-  { "text": "avocado", "category": "food", "difficulty": 2 },
-  { "text": "croissant", "category": "food", "difficulty": 2 },
-  { "text": "popcorn", "category": "food", "difficulty": 1 },
-  { "text": "pretzel", "category": "food", "difficulty": 2 },
-  { "text": "spaghetti", "category": "food", "difficulty": 2 },
-  { "text": "cookie", "category": "food", "difficulty": 1 },
-  { "text": "cheese", "category": "food", "difficulty": 1 },
-  { "text": "cat", "category": "animals", "difficulty": 1 },
-  { "text": "dog", "category": "animals", "difficulty": 1 },
-  { "text": "elephant", "category": "animals", "difficulty": 1 },
-  { "text": "giraffe", "category": "animals", "difficulty": 1 },
-  { "text": "penguin", "category": "animals", "difficulty": 1 },
-  { "text": "dolphin", "category": "animals", "difficulty": 1 },
-  { "text": "octopus", "category": "animals", "difficulty": 2 },
-  { "text": "butterfly", "category": "animals", "difficulty": 1 },
-  { "text": "kangaroo", "category": "animals", "difficulty": 2 },
-  { "text": "flamingo", "category": "animals", "difficulty": 2 },
-  { "text": "hedgehog", "category": "animals", "difficulty": 2 },
-  { "text": "crocodile", "category": "animals", "difficulty": 2 },
-  { "text": "turtle", "category": "animals", "difficulty": 1 },
-  { "text": "rabbit", "category": "animals", "difficulty": 1 },
-  { "text": "panda", "category": "animals", "difficulty": 1 },
-  { "text": "owl", "category": "animals", "difficulty": 1 },
-  { "text": "whale", "category": "animals", "difficulty": 1 },
-  { "text": "jellyfish", "category": "animals", "difficulty": 2 },
-  { "text": "peacock", "category": "animals", "difficulty": 2 },
-  { "text": "snail", "category": "animals", "difficulty": 1 },
-  { "text": "bicycle", "category": "vehicles", "difficulty": 1 },
-  { "text": "airplane", "category": "vehicles", "difficulty": 1 },
-  { "text": "helicopter", "category": "vehicles", "difficulty": 2 },
-  { "text": "submarine", "category": "vehicles", "difficulty": 2 },
-  { "text": "sailboat", "category": "vehicles", "difficulty": 1 },
-  { "text": "rocket", "category": "vehicles", "difficulty": 1 },
-  { "text": "tractor", "category": "vehicles", "difficulty": 2 },
-  { "text": "ambulance", "category": "vehicles", "difficulty": 2 },
-  { "text": "motorcycle", "category": "vehicles", "difficulty": 2 },
-  { "text": "hot air balloon", "category": "vehicles", "difficulty": 2 },
-  { "text": "skateboard", "category": "vehicles", "difficulty": 1 },
-  { "text": "train", "category": "vehicles", "difficulty": 1 },
-  { "text": "fire truck", "category": "vehicles", "difficulty": 2 },
-  { "text": "scooter", "category": "vehicles", "difficulty": 1 },
-  { "text": "spaceship", "category": "vehicles", "difficulty": 2 },
-  { "text": "guitar", "category": "objects", "difficulty": 1 },
-  { "text": "camera", "category": "objects", "difficulty": 1 },
-  { "text": "umbrella", "category": "objects", "difficulty": 1 },
-  { "text": "glasses", "category": "objects", "difficulty": 1 },
-  { "text": "hammer", "category": "objects", "difficulty": 1 },
-  { "text": "scissors", "category": "objects", "difficulty": 1 },
-  { "text": "backpack", "category": "objects", "difficulty": 1 },
-  { "text": "compass", "category": "objects", "difficulty": 2 },
-  { "text": "telescope", "category": "objects", "difficulty": 2 },
-  { "text": "flashlight", "category": "objects", "difficulty": 1 },
-  { "text": "headphones", "category": "objects", "difficulty": 1 },
-  { "text": "keyboard", "category": "objects", "difficulty": 1 },
-  { "text": "microphone", "category": "objects", "difficulty": 1 },
-  { "text": "lantern", "category": "objects", "difficulty": 2 },
-  { "text": "hourglass", "category": "objects", "difficulty": 2 },
-  { "text": "magnet", "category": "objects", "difficulty": 2 },
-  { "text": "anchor", "category": "objects", "difficulty": 2 },
-  { "text": "balloon", "category": "objects", "difficulty": 1 },
-  { "text": "candle", "category": "objects", "difficulty": 1 },
-  { "text": "clock", "category": "objects", "difficulty": 1 },
-  { "text": "crown", "category": "objects", "difficulty": 1 },
-  { "text": "diamond", "category": "objects", "difficulty": 1 },
-  { "text": "envelope", "category": "objects", "difficulty": 1 },
-  { "text": "feather", "category": "objects", "difficulty": 2 },
-  { "text": "gift", "category": "objects", "difficulty": 1 },
-  { "text": "key", "category": "objects", "difficulty": 1 },
-  { "text": "ladder", "category": "objects", "difficulty": 1 },
-  { "text": "lamp", "category": "objects", "difficulty": 1 },
-  { "text": "mirror", "category": "objects", "difficulty": 1 },
-  { "text": "notebook", "category": "objects", "difficulty": 1 },
-  { "text": "paintbrush", "category": "objects", "difficulty": 1 },
-  { "text": "pillow", "category": "objects", "difficulty": 1 },
-  { "text": "ring", "category": "objects", "difficulty": 1 },
-  { "text": "suitcase", "category": "objects", "difficulty": 2 },
-  { "text": "toothbrush", "category": "objects", "difficulty": 1 },
-  { "text": "trophy", "category": "objects", "difficulty": 1 },
-  { "text": "violin", "category": "objects", "difficulty": 2 },
-  { "text": "watch", "category": "objects", "difficulty": 1 },
-  { "text": "wheel", "category": "objects", "difficulty": 1 },
-  { "text": "windmill", "category": "objects", "difficulty": 2 },
-  { "text": "rainbow", "category": "nature", "difficulty": 1 },
-  { "text": "volcano", "category": "nature", "difficulty": 2 },
-  { "text": "waterfall", "category": "nature", "difficulty": 2 },
-  { "text": "mountain", "category": "nature", "difficulty": 1 },
-  { "text": "island", "category": "nature", "difficulty": 1 },
-  { "text": "cactus", "category": "nature", "difficulty": 1 },
-  { "text": "mushroom", "category": "nature", "difficulty": 1 },
-  { "text": "snowflake", "category": "nature", "difficulty": 2 },
-  { "text": "lightning", "category": "nature", "difficulty": 1 },
-  { "text": "tornado", "category": "nature", "difficulty": 2 },
-  { "text": "sunflower", "category": "nature", "difficulty": 1 },
-  { "text": "palm tree", "category": "nature", "difficulty": 1 },
-  { "text": "campfire", "category": "nature", "difficulty": 1 },
-  { "text": "iceberg", "category": "nature", "difficulty": 2 },
-  { "text": "sunset", "category": "nature", "difficulty": 1 },
-  { "text": "moon", "category": "nature", "difficulty": 1 },
-  { "text": "cloud", "category": "nature", "difficulty": 1 },
-  { "text": "acorn", "category": "nature", "difficulty": 2 },
-  { "text": "clover", "category": "nature", "difficulty": 2 },
-  { "text": "coral", "category": "nature", "difficulty": 3 },
-  { "text": "castle", "category": "places", "difficulty": 1 },
-  { "text": "lighthouse", "category": "places", "difficulty": 2 },
-  { "text": "pyramid", "category": "places", "difficulty": 1 },
-  { "text": "igloo", "category": "places", "difficulty": 1 },
-  { "text": "treehouse", "category": "places", "difficulty": 2 },
-  { "text": "bridge", "category": "places", "difficulty": 1 },
-  { "text": "tent", "category": "places", "difficulty": 1 },
-  { "text": "hospital", "category": "places", "difficulty": 2 },
-  { "text": "library", "category": "places", "difficulty": 2 },
-  { "text": "museum", "category": "places", "difficulty": 3 },
-  { "text": "stadium", "category": "places", "difficulty": 2 },
-  { "text": "beach", "category": "places", "difficulty": 1 },
-  { "text": "desert", "category": "places", "difficulty": 2 },
-  { "text": "forest", "category": "places", "difficulty": 1 },
-  { "text": "aquarium", "category": "places", "difficulty": 2 },
-  { "text": "dragon", "category": "fantasy", "difficulty": 2 },
-  { "text": "unicorn", "category": "fantasy", "difficulty": 1 },
-  { "text": "wizard", "category": "fantasy", "difficulty": 2 },
-  { "text": "ghost", "category": "fantasy", "difficulty": 1 },
-  { "text": "pirate", "category": "fantasy", "difficulty": 2 },
-  { "text": "robot", "category": "fantasy", "difficulty": 1 },
-  { "text": "mermaid", "category": "fantasy", "difficulty": 2 },
-  { "text": "vampire", "category": "fantasy", "difficulty": 2 },
-  { "text": "astronaut", "category": "fantasy", "difficulty": 2 },
-  { "text": "knight", "category": "fantasy", "difficulty": 2 },
-  { "text": "treasure", "category": "fantasy", "difficulty": 2 },
-  { "text": "potion", "category": "fantasy", "difficulty": 2 },
-  { "text": "basketball", "category": "sports", "difficulty": 1 },
-  { "text": "soccer", "category": "sports", "difficulty": 1 },
-  { "text": "tennis", "category": "sports", "difficulty": 1 },
-  { "text": "bowling", "category": "sports", "difficulty": 1 },
-  { "text": "baseball", "category": "sports", "difficulty": 1 },
-  { "text": "golf", "category": "sports", "difficulty": 1 },
-  { "text": "boxing", "category": "sports", "difficulty": 2 },
-  { "text": "surfing", "category": "sports", "difficulty": 2 },
-  { "text": "archery", "category": "sports", "difficulty": 2 },
-  { "text": "badminton", "category": "sports", "difficulty": 3 },
-  { "text": "hockey", "category": "sports", "difficulty": 2 },
-  { "text": "swimming", "category": "sports", "difficulty": 1 },
-  { "text": "fishing", "category": "actions", "difficulty": 1 },
-  { "text": "juggling", "category": "actions", "difficulty": 2 },
-  { "text": "sleeping", "category": "actions", "difficulty": 1 },
-  { "text": "dancing", "category": "actions", "difficulty": 1 },
-  { "text": "cooking", "category": "actions", "difficulty": 1 },
-  { "text": "climbing", "category": "actions", "difficulty": 2 },
-  { "text": "painting", "category": "actions", "difficulty": 1 },
-  { "text": "reading", "category": "actions", "difficulty": 1 },
-  { "text": "singing", "category": "actions", "difficulty": 1 },
-  { "text": "snowman", "category": "general", "difficulty": 1 },
-  { "text": "umbrella", "category": "general", "difficulty": 1 },
-  { "text": "parachute", "category": "general", "difficulty": 2 },
-  { "text": "kite", "category": "general", "difficulty": 1 },
-  { "text": "compass", "category": "general", "difficulty": 2 },
-  { "text": "calendar", "category": "general", "difficulty": 1 },
-  { "text": "mailbox", "category": "general", "difficulty": 1 },
-  { "text": "traffic light", "category": "general", "difficulty": 1 },
-  { "text": "binoculars", "category": "general", "difficulty": 2 },
-  { "text": "stethoscope", "category": "general", "difficulty": 3 },
-  { "text": "typewriter", "category": "general", "difficulty": 3 },
-  { "text": "trampoline", "category": "general", "difficulty": 2 },
-  { "text": "chameleon", "category": "animals", "difficulty": 3 },
-  { "text": "accordion", "category": "objects", "difficulty": 3 },
-  { "text": "boomerang", "category": "objects", "difficulty": 2 },
-  { "text": "carousel", "category": "places", "difficulty": 3 },
-  { "text": "harmonica", "category": "objects", "difficulty": 3 },
-  { "text": "pineapple", "category": "food", "difficulty": 2 },
-  { "text": "waterfall", "category": "nature", "difficulty": 2 },
-  { "text": "xylophone", "category": "objects", "difficulty": 3 },
-  { "text": "zebra", "category": "animals", "difficulty": 1 }
+  {
+    "text": "apple",
+    "category": "food",
+    "difficulty": 1
+  },
+  {
+    "text": "banana",
+    "category": "food",
+    "difficulty": 1
+  },
+  {
+    "text": "pizza",
+    "category": "food",
+    "difficulty": 1
+  },
+  {
+    "text": "burger",
+    "category": "food",
+    "difficulty": 1
+  },
+  {
+    "text": "cupcake",
+    "category": "food",
+    "difficulty": 1
+  },
+  {
+    "text": "ice cream",
+    "category": "food",
+    "difficulty": 1
+  },
+  {
+    "text": "donut",
+    "category": "food",
+    "difficulty": 1
+  },
+  {
+    "text": "taco",
+    "category": "food",
+    "difficulty": 1
+  },
+  {
+    "text": "sushi",
+    "category": "food",
+    "difficulty": 2
+  },
+  {
+    "text": "pancake",
+    "category": "food",
+    "difficulty": 1
+  },
+  {
+    "text": "watermelon",
+    "category": "food",
+    "difficulty": 1
+  },
+  {
+    "text": "strawberry",
+    "category": "food",
+    "difficulty": 1
+  },
+  {
+    "text": "pineapple",
+    "category": "food",
+    "difficulty": 2
+  },
+  {
+    "text": "avocado",
+    "category": "food",
+    "difficulty": 2
+  },
+  {
+    "text": "croissant",
+    "category": "food",
+    "difficulty": 2
+  },
+  {
+    "text": "popcorn",
+    "category": "food",
+    "difficulty": 1
+  },
+  {
+    "text": "pretzel",
+    "category": "food",
+    "difficulty": 2
+  },
+  {
+    "text": "spaghetti",
+    "category": "food",
+    "difficulty": 2
+  },
+  {
+    "text": "cookie",
+    "category": "food",
+    "difficulty": 1
+  },
+  {
+    "text": "cheese",
+    "category": "food",
+    "difficulty": 1
+  },
+  {
+    "text": "cat",
+    "category": "animals",
+    "difficulty": 1
+  },
+  {
+    "text": "dog",
+    "category": "animals",
+    "difficulty": 1
+  },
+  {
+    "text": "elephant",
+    "category": "animals",
+    "difficulty": 1
+  },
+  {
+    "text": "giraffe",
+    "category": "animals",
+    "difficulty": 1
+  },
+  {
+    "text": "penguin",
+    "category": "animals",
+    "difficulty": 1
+  },
+  {
+    "text": "dolphin",
+    "category": "animals",
+    "difficulty": 1
+  },
+  {
+    "text": "octopus",
+    "category": "animals",
+    "difficulty": 2
+  },
+  {
+    "text": "butterfly",
+    "category": "animals",
+    "difficulty": 1
+  },
+  {
+    "text": "kangaroo",
+    "category": "animals",
+    "difficulty": 2
+  },
+  {
+    "text": "flamingo",
+    "category": "animals",
+    "difficulty": 2
+  },
+  {
+    "text": "hedgehog",
+    "category": "animals",
+    "difficulty": 2
+  },
+  {
+    "text": "crocodile",
+    "category": "animals",
+    "difficulty": 2
+  },
+  {
+    "text": "turtle",
+    "category": "animals",
+    "difficulty": 1
+  },
+  {
+    "text": "rabbit",
+    "category": "animals",
+    "difficulty": 1
+  },
+  {
+    "text": "panda",
+    "category": "animals",
+    "difficulty": 1
+  },
+  {
+    "text": "owl",
+    "category": "animals",
+    "difficulty": 1
+  },
+  {
+    "text": "whale",
+    "category": "animals",
+    "difficulty": 1
+  },
+  {
+    "text": "jellyfish",
+    "category": "animals",
+    "difficulty": 2
+  },
+  {
+    "text": "peacock",
+    "category": "animals",
+    "difficulty": 2
+  },
+  {
+    "text": "snail",
+    "category": "animals",
+    "difficulty": 1
+  },
+  {
+    "text": "bicycle",
+    "category": "vehicles",
+    "difficulty": 1
+  },
+  {
+    "text": "airplane",
+    "category": "vehicles",
+    "difficulty": 1
+  },
+  {
+    "text": "helicopter",
+    "category": "vehicles",
+    "difficulty": 2
+  },
+  {
+    "text": "submarine",
+    "category": "vehicles",
+    "difficulty": 2
+  },
+  {
+    "text": "sailboat",
+    "category": "vehicles",
+    "difficulty": 1
+  },
+  {
+    "text": "rocket",
+    "category": "vehicles",
+    "difficulty": 1
+  },
+  {
+    "text": "tractor",
+    "category": "vehicles",
+    "difficulty": 2
+  },
+  {
+    "text": "ambulance",
+    "category": "vehicles",
+    "difficulty": 2
+  },
+  {
+    "text": "motorcycle",
+    "category": "vehicles",
+    "difficulty": 2
+  },
+  {
+    "text": "hot air balloon",
+    "category": "vehicles",
+    "difficulty": 2
+  },
+  {
+    "text": "skateboard",
+    "category": "vehicles",
+    "difficulty": 1
+  },
+  {
+    "text": "train",
+    "category": "vehicles",
+    "difficulty": 1
+  },
+  {
+    "text": "fire truck",
+    "category": "vehicles",
+    "difficulty": 2
+  },
+  {
+    "text": "scooter",
+    "category": "vehicles",
+    "difficulty": 1
+  },
+  {
+    "text": "spaceship",
+    "category": "vehicles",
+    "difficulty": 2
+  },
+  {
+    "text": "guitar",
+    "category": "objects",
+    "difficulty": 1
+  },
+  {
+    "text": "camera",
+    "category": "objects",
+    "difficulty": 1
+  },
+  {
+    "text": "umbrella",
+    "category": "objects",
+    "difficulty": 1
+  },
+  {
+    "text": "glasses",
+    "category": "objects",
+    "difficulty": 1
+  },
+  {
+    "text": "hammer",
+    "category": "objects",
+    "difficulty": 1
+  },
+  {
+    "text": "scissors",
+    "category": "objects",
+    "difficulty": 1
+  },
+  {
+    "text": "backpack",
+    "category": "objects",
+    "difficulty": 1
+  },
+  {
+    "text": "compass",
+    "category": "objects",
+    "difficulty": 2
+  },
+  {
+    "text": "telescope",
+    "category": "objects",
+    "difficulty": 2
+  },
+  {
+    "text": "flashlight",
+    "category": "objects",
+    "difficulty": 1
+  },
+  {
+    "text": "headphones",
+    "category": "objects",
+    "difficulty": 1
+  },
+  {
+    "text": "keyboard",
+    "category": "objects",
+    "difficulty": 1
+  },
+  {
+    "text": "microphone",
+    "category": "objects",
+    "difficulty": 1
+  },
+  {
+    "text": "lantern",
+    "category": "objects",
+    "difficulty": 2
+  },
+  {
+    "text": "hourglass",
+    "category": "objects",
+    "difficulty": 2
+  },
+  {
+    "text": "magnet",
+    "category": "objects",
+    "difficulty": 2
+  },
+  {
+    "text": "anchor",
+    "category": "objects",
+    "difficulty": 2
+  },
+  {
+    "text": "balloon",
+    "category": "objects",
+    "difficulty": 1
+  },
+  {
+    "text": "candle",
+    "category": "objects",
+    "difficulty": 1
+  },
+  {
+    "text": "clock",
+    "category": "objects",
+    "difficulty": 1
+  },
+  {
+    "text": "crown",
+    "category": "objects",
+    "difficulty": 1
+  },
+  {
+    "text": "diamond",
+    "category": "objects",
+    "difficulty": 1
+  },
+  {
+    "text": "envelope",
+    "category": "objects",
+    "difficulty": 1
+  },
+  {
+    "text": "feather",
+    "category": "objects",
+    "difficulty": 2
+  },
+  {
+    "text": "gift",
+    "category": "objects",
+    "difficulty": 1
+  },
+  {
+    "text": "key",
+    "category": "objects",
+    "difficulty": 1
+  },
+  {
+    "text": "ladder",
+    "category": "objects",
+    "difficulty": 1
+  },
+  {
+    "text": "lamp",
+    "category": "objects",
+    "difficulty": 1
+  },
+  {
+    "text": "mirror",
+    "category": "objects",
+    "difficulty": 1
+  },
+  {
+    "text": "notebook",
+    "category": "objects",
+    "difficulty": 1
+  },
+  {
+    "text": "paintbrush",
+    "category": "objects",
+    "difficulty": 1
+  },
+  {
+    "text": "pillow",
+    "category": "objects",
+    "difficulty": 1
+  },
+  {
+    "text": "ring",
+    "category": "objects",
+    "difficulty": 1
+  },
+  {
+    "text": "suitcase",
+    "category": "objects",
+    "difficulty": 2
+  },
+  {
+    "text": "toothbrush",
+    "category": "objects",
+    "difficulty": 1
+  },
+  {
+    "text": "trophy",
+    "category": "objects",
+    "difficulty": 1
+  },
+  {
+    "text": "violin",
+    "category": "objects",
+    "difficulty": 2
+  },
+  {
+    "text": "watch",
+    "category": "objects",
+    "difficulty": 1
+  },
+  {
+    "text": "wheel",
+    "category": "objects",
+    "difficulty": 1
+  },
+  {
+    "text": "windmill",
+    "category": "objects",
+    "difficulty": 2
+  },
+  {
+    "text": "rainbow",
+    "category": "nature",
+    "difficulty": 1
+  },
+  {
+    "text": "volcano",
+    "category": "nature",
+    "difficulty": 2
+  },
+  {
+    "text": "waterfall",
+    "category": "nature",
+    "difficulty": 2
+  },
+  {
+    "text": "mountain",
+    "category": "nature",
+    "difficulty": 1
+  },
+  {
+    "text": "island",
+    "category": "nature",
+    "difficulty": 1
+  },
+  {
+    "text": "cactus",
+    "category": "nature",
+    "difficulty": 1
+  },
+  {
+    "text": "mushroom",
+    "category": "nature",
+    "difficulty": 1
+  },
+  {
+    "text": "snowflake",
+    "category": "nature",
+    "difficulty": 2
+  },
+  {
+    "text": "lightning",
+    "category": "nature",
+    "difficulty": 1
+  },
+  {
+    "text": "tornado",
+    "category": "nature",
+    "difficulty": 2
+  },
+  {
+    "text": "sunflower",
+    "category": "nature",
+    "difficulty": 1
+  },
+  {
+    "text": "palm tree",
+    "category": "nature",
+    "difficulty": 1
+  },
+  {
+    "text": "campfire",
+    "category": "nature",
+    "difficulty": 1
+  },
+  {
+    "text": "iceberg",
+    "category": "nature",
+    "difficulty": 2
+  },
+  {
+    "text": "sunset",
+    "category": "nature",
+    "difficulty": 1
+  },
+  {
+    "text": "moon",
+    "category": "nature",
+    "difficulty": 1
+  },
+  {
+    "text": "cloud",
+    "category": "nature",
+    "difficulty": 1
+  },
+  {
+    "text": "acorn",
+    "category": "nature",
+    "difficulty": 2
+  },
+  {
+    "text": "clover",
+    "category": "nature",
+    "difficulty": 2
+  },
+  {
+    "text": "coral",
+    "category": "nature",
+    "difficulty": 3
+  },
+  {
+    "text": "castle",
+    "category": "places",
+    "difficulty": 1
+  },
+  {
+    "text": "lighthouse",
+    "category": "places",
+    "difficulty": 2
+  },
+  {
+    "text": "pyramid",
+    "category": "places",
+    "difficulty": 1
+  },
+  {
+    "text": "igloo",
+    "category": "places",
+    "difficulty": 1
+  },
+  {
+    "text": "treehouse",
+    "category": "places",
+    "difficulty": 2
+  },
+  {
+    "text": "bridge",
+    "category": "places",
+    "difficulty": 1
+  },
+  {
+    "text": "tent",
+    "category": "places",
+    "difficulty": 1
+  },
+  {
+    "text": "hospital",
+    "category": "places",
+    "difficulty": 2
+  },
+  {
+    "text": "library",
+    "category": "places",
+    "difficulty": 2
+  },
+  {
+    "text": "museum",
+    "category": "places",
+    "difficulty": 3
+  },
+  {
+    "text": "stadium",
+    "category": "places",
+    "difficulty": 2
+  },
+  {
+    "text": "beach",
+    "category": "places",
+    "difficulty": 1
+  },
+  {
+    "text": "desert",
+    "category": "places",
+    "difficulty": 2
+  },
+  {
+    "text": "forest",
+    "category": "places",
+    "difficulty": 1
+  },
+  {
+    "text": "aquarium",
+    "category": "places",
+    "difficulty": 2
+  },
+  {
+    "text": "dragon",
+    "category": "fantasy",
+    "difficulty": 2
+  },
+  {
+    "text": "unicorn",
+    "category": "fantasy",
+    "difficulty": 1
+  },
+  {
+    "text": "wizard",
+    "category": "fantasy",
+    "difficulty": 2
+  },
+  {
+    "text": "ghost",
+    "category": "fantasy",
+    "difficulty": 1
+  },
+  {
+    "text": "pirate",
+    "category": "fantasy",
+    "difficulty": 2
+  },
+  {
+    "text": "robot",
+    "category": "fantasy",
+    "difficulty": 1
+  },
+  {
+    "text": "mermaid",
+    "category": "fantasy",
+    "difficulty": 2
+  },
+  {
+    "text": "vampire",
+    "category": "fantasy",
+    "difficulty": 2
+  },
+  {
+    "text": "astronaut",
+    "category": "fantasy",
+    "difficulty": 2
+  },
+  {
+    "text": "knight",
+    "category": "fantasy",
+    "difficulty": 2
+  },
+  {
+    "text": "treasure",
+    "category": "fantasy",
+    "difficulty": 2
+  },
+  {
+    "text": "potion",
+    "category": "fantasy",
+    "difficulty": 2
+  },
+  {
+    "text": "basketball",
+    "category": "sports",
+    "difficulty": 1
+  },
+  {
+    "text": "soccer",
+    "category": "sports",
+    "difficulty": 1
+  },
+  {
+    "text": "tennis",
+    "category": "sports",
+    "difficulty": 1
+  },
+  {
+    "text": "bowling",
+    "category": "sports",
+    "difficulty": 1
+  },
+  {
+    "text": "baseball",
+    "category": "sports",
+    "difficulty": 1
+  },
+  {
+    "text": "golf",
+    "category": "sports",
+    "difficulty": 1
+  },
+  {
+    "text": "boxing",
+    "category": "sports",
+    "difficulty": 2
+  },
+  {
+    "text": "surfing",
+    "category": "sports",
+    "difficulty": 2
+  },
+  {
+    "text": "archery",
+    "category": "sports",
+    "difficulty": 2
+  },
+  {
+    "text": "badminton",
+    "category": "sports",
+    "difficulty": 3
+  },
+  {
+    "text": "hockey",
+    "category": "sports",
+    "difficulty": 2
+  },
+  {
+    "text": "swimming",
+    "category": "sports",
+    "difficulty": 1
+  },
+  {
+    "text": "fishing",
+    "category": "actions",
+    "difficulty": 1
+  },
+  {
+    "text": "juggling",
+    "category": "actions",
+    "difficulty": 2
+  },
+  {
+    "text": "sleeping",
+    "category": "actions",
+    "difficulty": 1
+  },
+  {
+    "text": "dancing",
+    "category": "actions",
+    "difficulty": 1
+  },
+  {
+    "text": "cooking",
+    "category": "actions",
+    "difficulty": 1
+  },
+  {
+    "text": "climbing",
+    "category": "actions",
+    "difficulty": 2
+  },
+  {
+    "text": "painting",
+    "category": "actions",
+    "difficulty": 1
+  },
+  {
+    "text": "reading",
+    "category": "actions",
+    "difficulty": 1
+  },
+  {
+    "text": "singing",
+    "category": "actions",
+    "difficulty": 1
+  },
+  {
+    "text": "snowman",
+    "category": "general",
+    "difficulty": 1
+  },
+  {
+    "text": "parachute",
+    "category": "general",
+    "difficulty": 2
+  },
+  {
+    "text": "kite",
+    "category": "general",
+    "difficulty": 1
+  },
+  {
+    "text": "calendar",
+    "category": "general",
+    "difficulty": 1
+  },
+  {
+    "text": "mailbox",
+    "category": "general",
+    "difficulty": 1
+  },
+  {
+    "text": "traffic light",
+    "category": "general",
+    "difficulty": 1
+  },
+  {
+    "text": "binoculars",
+    "category": "general",
+    "difficulty": 2
+  },
+  {
+    "text": "stethoscope",
+    "category": "general",
+    "difficulty": 3
+  },
+  {
+    "text": "typewriter",
+    "category": "general",
+    "difficulty": 3
+  },
+  {
+    "text": "trampoline",
+    "category": "general",
+    "difficulty": 2
+  },
+  {
+    "text": "chameleon",
+    "category": "animals",
+    "difficulty": 3
+  },
+  {
+    "text": "accordion",
+    "category": "objects",
+    "difficulty": 3
+  },
+  {
+    "text": "boomerang",
+    "category": "objects",
+    "difficulty": 2
+  },
+  {
+    "text": "carousel",
+    "category": "places",
+    "difficulty": 3
+  },
+  {
+    "text": "harmonica",
+    "category": "objects",
+    "difficulty": 3
+  },
+  {
+    "text": "xylophone",
+    "category": "objects",
+    "difficulty": 3
+  },
+  {
+    "text": "zebra",
+    "category": "animals",
+    "difficulty": 1
+  }
 ]

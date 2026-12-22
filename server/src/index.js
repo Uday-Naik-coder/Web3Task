@@ -19,8 +19,10 @@ const PORT = Number(process.env.PORT) || 3001;
 const NODE_ENV = process.env.NODE_ENV || 'development';
 const isProduction = NODE_ENV === 'production';
 
-const allowedOrigins = (process.env.CLIENT_ORIGIN || 'http://localhost:5173')
-  .split(',')
+const allowedOrigins = [
+  ...(process.env.CLIENT_ORIGIN || 'http://localhost:5173').split(','),
+  ...(process.env.RENDER_EXTERNAL_URL ? [process.env.RENDER_EXTERNAL_URL] : []),
+]
   .map((o) => o.trim())
   .filter(Boolean);
 
@@ -31,7 +33,7 @@ function buildCorsOptions() {
         if (!origin || allowedOrigins.includes(origin)) {
           return callback(null, true);
         }
-        return callback(null, true);
+        return callback(new Error('Origin not allowed by CORS'));
       },
       credentials: true,
     };

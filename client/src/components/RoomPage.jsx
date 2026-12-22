@@ -224,7 +224,16 @@ export default function RoomPage() {
         }
         if (soundEnabledRef.current) sounds.correct();
         if (Array.isArray(payload.players)) {
-          setRoomState((prev) => (prev ? { ...prev, players: payload.players } : prev));
+          setRoomState((prev) => {
+            if (!prev) return prev;
+            if (
+              typeof payload.stateVersion === 'number' &&
+              payload.stateVersion < stateVersionRef.current
+            ) {
+              return prev;
+            }
+            return { ...prev, players: payload.players };
+          });
         }
       } else if (payload?.close && payload.message) {
         if (soundEnabledRef.current) sounds.closeGuess();
