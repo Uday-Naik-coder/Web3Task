@@ -62,6 +62,9 @@ export class MessageHandler {
     socket.on('rejoin_room', (payload, ack) => this.handleRejoinRoom(socket, payload, ack));
     socket.on('leave_room', (ack) => this.handleLeaveRoom(socket, ack));
     socket.on('update_settings', (payload, ack) => this.handleUpdateSettings(socket, payload, ack));
+    socket.on('start_game', (ack) => this.handleStartGame(socket, ack));
+    socket.on('word_chosen', (payload, ack) => this.handleWordChosen(socket, payload, ack));
+    socket.on('play_again', (ack) => this.handlePlayAgain(socket, ack));
   }
 
   getActiveContext(socket) {
@@ -293,6 +296,58 @@ export class MessageHandler {
     if (typeof ack === 'function') {
       ack({ ok: true, settings: updated, stateVersion: room.stateVersion });
     }
+  }
+
+  async handleStartGame(socket, ack) {
+    if (!this.checkRateLimit(socket, 'room_admin', 6, 5000, ack)) return;
+
+    const { room, sessionId } = this.getActiveContext(socket);
+    if (!room) {
+      return this.emitError(socket, 'NOT_IN_ROOM', 'Join a room first.', ack);
+    }
+    if (!room.isHost(sessionId)) {
+      return this.emitError(socket, 'FORBIDDEN', 'Only the host can start the game.', ack);
+    }
+
+    const result = await room.game.startGame();
+    if (!result.ok) {
+      return this.emitError(socket, result.code, result.message, ack);
+    }
+    if (typeof ack === 'function') ack({ ok: true });
+  }
+
+  handleWordChosen(socket, payload = {}, ack) {
+    if (!this.checkRateLimit(socket, 'room_admin', 10, 5000, ack)) return;
+
+    const { room, sessionId } = this.getActiveContext(socket);
+    if (!room) {
+      return this.emitError(socket, 'NOT_IN_ROOM', 'Join a room first.', ack);
+    }
+
+    const word = typeof payload === 'string' ? payload : payload?.word;
+    const result = room.game.chooseWord(sessionId, word);
+    if (!result.ok) {
+      return this.emitError(socket, result.code, result.message, ack);
+    }
+    if (typeof ack === 'function') ack({ ok: true });
+  }
+
+  handlePlayAgain(socket, ack) {
+    if (!this.checkRateLimit(socket, 'room_admin', 6, 5000, ack)) return;
+
+    const { room, sessionId } = this.getActiveContext(socket);
+    if (!room) {
+      return this.emitError(socket, 'NOT_IN_ROOM', 'Join a room first.', ack);
+    }
+    if (!room.isHost(sessionId)) {
+      return this.emitError(socket, 'FORBIDDEN', 'Only the host can restart the lobby.', ack);
+    }
+    if (room.game.phase !== 'game_over') {
+      return this.emitError(socket, 'INVALID_PHASE', 'Game is not finished yet.', ack);
+    }
+
+    room.game.resetToLobby();
+    if (typeof ack === 'function') ack({ ok: true });
   }
 
   handleLeaveRoom(socket, ack) {
