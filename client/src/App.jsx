@@ -1,6 +1,8 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { SocketProvider, useSocket } from './context/SocketContext.jsx';
 import { ToastProvider } from './context/ToastContext.jsx';
+import Home from './components/Home.jsx';
+import RoomPage from './components/RoomPage.jsx';
 
 function ConnectionBanner() {
   const { reconnecting, connectionStatus } = useSocket();
@@ -13,31 +15,6 @@ function ConnectionBanner() {
   );
 }
 
-function PlaceholderHome() {
-  const { connectionStatus } = useSocket();
-  return (
-    <div
-      style={{
-        minHeight: '100vh',
-        display: 'grid',
-        placeItems: 'center',
-        padding: 24,
-      }}
-    >
-      <div className="studio-card" style={{ padding: '36px 40px', textAlign: 'center', maxWidth: 440 }}>
-        <h1 style={{ fontSize: '2.4rem', color: 'var(--bg-deep)' }}>DoodleDash</h1>
-        <p style={{ color: 'var(--ink-soft)', fontWeight: 700, margin: '10px 0 20px' }}>
-          Multiplayer drawing &amp; guessing studio
-        </p>
-        <div className="status-pill">
-          <span className={`status-dot ${connectionStatus}`} />
-          <span>{connectionStatus === 'connected' ? 'Server connected' : 'Connecting...'}</span>
-        </div>
-      </div>
-    </div>
-  );
-}
-
 export default function App() {
   return (
     <BrowserRouter>
@@ -46,8 +23,8 @@ export default function App() {
           <div className="app-shell">
             <ConnectionBanner />
             <Routes>
-              <Route path="/" element={<PlaceholderHome />} />
-              <Route path="/room/:roomCode" element={<PlaceholderHome />} />
+              <Route path="/" element={<Home />} />
+              <Route path="/room/:roomCode" element={<RoomPage />} />
               <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
           </div>
