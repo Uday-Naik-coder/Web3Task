@@ -4,6 +4,7 @@ import { useSocket } from '../context/SocketContext.jsx';
 import { useToast } from '../context/ToastContext.jsx';
 import Home from './Home.jsx';
 import Lobby from './Lobby.jsx';
+import GameBoard from './GameBoard.jsx';
 
 export default function RoomPage() {
   const { roomCode } = useParams();
@@ -196,6 +197,9 @@ export default function RoomPage() {
   }
 
   const isHost = roomState.hostId === sessionId;
+  const selfPlayer = roomState.players.find((p) => p.id === sessionId);
+  const isDrawer = roomState.game?.drawerId === sessionId;
+  const hasGuessed = Boolean(selfPlayer?.hasGuessed);
 
   if (roomState.game?.phase === 'lobby') {
     return (
@@ -214,16 +218,15 @@ export default function RoomPage() {
   }
 
   return (
-    <div style={{ minHeight: '100vh', display: 'grid', placeItems: 'center', padding: 24 }}>
-      <div className="studio-card" style={{ padding: '32px 38px', textAlign: 'center' }}>
-        <h2 style={{ fontSize: '1.6rem' }}>Game Started!</h2>
-        <p style={{ color: 'var(--ink-soft)', fontWeight: 700 }}>
-          Phase: {roomState.game?.phase} — Round {roomState.game?.round}/{roomState.game?.totalRounds}
-        </p>
-        <button type="button" className="btn btn-ghost" onClick={handleLeave}>
-          Leave Room
-        </button>
-      </div>
-    </div>
+    <GameBoard
+      roomState={roomState}
+      selfId={sessionId}
+      isDrawer={isDrawer}
+      hasGuessed={hasGuessed}
+      secretWord={isDrawer || hasGuessed ? roomState.game?.maskedWord : ''}
+      soundEnabled={true}
+      onToggleSound={() => {}}
+      onLeave={handleLeave}
+    />
   );
 }
