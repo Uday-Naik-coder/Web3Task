@@ -47,6 +47,7 @@ export function createAppServer(options = {}) {
   const corsOptions = buildCorsOptions();
 
   app.disable('x-powered-by');
+  app.set('trust proxy', 1);
   app.use(cors(corsOptions));
   app.use(express.json({ limit: '100kb' }));
 
@@ -63,7 +64,12 @@ export function createAppServer(options = {}) {
   // Serve built React frontend in production (single-service Render deployment)
   const clientDistPath = path.resolve(__dirname, '../../client/dist');
   if (fs.existsSync(clientDistPath)) {
-    app.use(express.static(clientDistPath));
+    app.use(
+      express.static(clientDistPath, {
+        maxAge: isProduction ? '7d' : 0,
+        index: false,
+      })
+    );
     app.get('*', (req, res, next) => {
       if (req.path.startsWith('/socket.io') || req.path === '/health') {
         return next();
