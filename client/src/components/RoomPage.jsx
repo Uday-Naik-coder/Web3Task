@@ -5,6 +5,7 @@ import { useToast } from '../context/ToastContext.jsx';
 import Home from './Home.jsx';
 import Lobby from './Lobby.jsx';
 import GameBoard from './GameBoard.jsx';
+import { sounds } from '../utils/sounds.js';
 
 export default function RoomPage() {
   const { roomCode } = useParams();
@@ -19,9 +20,18 @@ export default function RoomPage() {
   const [starting, setStarting] = useState(false);
   const [needsJoinPrompt, setNeedsJoinPrompt] = useState(false);
   const [bufferedStrokes, setBufferedStrokes] = useState(null);
+  const [messages, setMessages] = useState([]);
+  const [secretWord, setSecretWord] = useState('');
+  const [wordOptions, setWordOptions] = useState([]);
+  const [soundEnabled, setSoundEnabled] = useState(true);
 
   const stateVersionRef = useRef(location.state?.initialState?.stateVersion || 0);
   const joinedRef = useRef(Boolean(location.state?.initialState));
+  const soundEnabledRef = useRef(true);
+
+  useEffect(() => {
+    soundEnabledRef.current = soundEnabled;
+  }, [soundEnabled]);
 
   const applyRoomState = useCallback(
     (incoming) => {
@@ -139,6 +149,109 @@ export default function RoomPage() {
       }
     };
 
+    const onChatMessage = (msg) => {
+      if (!msg) return;
+      setMessages((prev) => [...prev.slice(-149), msg]);
+    };
+
+    const onChatHistory = (payload) => {
+      if (Array.isArray(payload?.messages)) {
+        setMessages(payload.messages);
+      }
+    };
+
+    const onWordOptions = (payload) => {
+      if (Array.isArray(payload?.options)) {
+        setWordOptions(payload.options);
+      }
+    };
+
+    const onRoundStart = (payload) => {
+      setSecretWord('');
+      if (payload?.drawerId !== sessionId) {
+        setWordOptions([]);
+      }
+      if (soundEnabledRef.current) sounds.roundStart();
+    };
+
+    const onWordChosen = (payload) => {
+      setWordOptions([]);
+      if (payload?.word) {
+        setSecretWord(payload.word);
+      }
+      if (payload?.serverNow) {
+        syncServerClock(payload.serverNow);
+      }
+      setRoomState((prev) =>
+        prev
+          ? {
+              ...prev,
+              game: {
+                ...prev.game,
+                phase: 'drawing',
+                maskedWord: payload.maskedWord ?? prev.game.maskedWord,
+                wordLengths: payload.wordLengths ?? prev.game.wordLengths,
+                wordHidden: Boolean(payload.wordHidden),
+                phaseEndsAt: payload.phaseEndsAt ?? prev.game.phaseEndsAt,
+              },
+            }
+          : prev
+      );
+    };
+
+    const onHintUpdate = (payload) => {
+      setRoomState((prev) =>
+        prev
+          ? {
+              ...prev,
+              game: {
+                ...prev.game,
+                maskedWord: payload.maskedWord ?? prev.game.maskedWord,
+                wordLengths: payload.wordLengths ?? prev.game.wordLengths,
+                wordHidden: Boolean(payload.wordHidden),
+                revealedCount: payload.revealedCount ?? prev.game.revealedCount,
+              },
+            }
+          : prev
+      );
+    };
+
+    const onGuessResult = (payload) => {
+      if (payload?.correct) {
+        if (payload.self) {
+          if (payload.word) setSecretWord(payload.word);
+          addToast(`Correct! +${payload.points} points!`, 'success', 2600);
+        }
+        if (soundEnabledRef.current) sounds.correct();
+        if (Array.isArray(payload.players)) {
+          setRoomState((prev) => (prev ? { ...prev, players: payload.players } : prev));
+        }
+      } else if (payload?.close && payload.message) {
+        if (soundEnabledRef.current) sounds.closeGuess();
+        setMessages((prev) => [
+          ...prev.slice(-149),
+          {
+            id: `close_${Date.now()}_${Math.random()}`,
+            type: 'close',
+            text: payload.message,
+            timestamp: Date.now(),
+          },
+        ]);
+      } else if (payload?.blocked && payload.message) {
+        addToast(payload.message, 'warning', 2200);
+      }
+    };
+
+    const onRoundEnd = () => {
+      setWordOptions([]);
+      if (soundEnabledRef.current) sounds.roundEnd();
+    };
+
+    const onGameOver = () => {
+      setWordOptions([]);
+      if (soundEnabledRef.current) sounds.gameOver();
+    };
+
     const onError = (err) => {
       if (err?.message) {
         addToast(err.message, 'error', 3000);
@@ -152,6 +265,15 @@ export default function RoomPage() {
     socket.on('player_reconnected', onPlayerReconnected);
     socket.on('host_changed', onHostChanged);
     socket.on('draw_data', onDrawDataBuffer);
+    socket.on('chat_message', onChatMessage);
+    socket.on('chat_history', onChatHistory);
+    socket.on('word_options', onWordOptions);
+    socket.on('round_start', onRoundStart);
+    socket.on('word_chosen', onWordChosen);
+    socket.on('hint_update', onHintUpdate);
+    socket.on('guess_result', onGuessResult);
+    socket.on('round_end', onRoundEnd);
+    socket.on('game_over', onGameOver);
     socket.on('error_message', onError);
 
     return () => {
@@ -162,9 +284,18 @@ export default function RoomPage() {
       socket.off('player_reconnected', onPlayerReconnected);
       socket.off('host_changed', onHostChanged);
       socket.off('draw_data', onDrawDataBuffer);
+      socket.off('chat_message', onChatMessage);
+      socket.off('chat_history', onChatHistory);
+      socket.off('word_options', onWordOptions);
+      socket.off('round_start', onRoundStart);
+      socket.off('word_chosen', onWordChosen);
+      socket.off('hint_update', onHintUpdate);
+      socket.off('guess_result', onGuessResult);
+      socket.off('round_end', onRoundEnd);
+      socket.off('game_over', onGameOver);
       socket.off('error_message', onError);
     };
-  }, [socket, normalizedCode, sessionId, applyRoomState, addToast]);
+  }, [socket, normalizedCode, sessionId, applyRoomState, addToast, syncServerClock]);
 
   const handleUpdateSettings = (settings) => {
     socket?.emit('update_settings', { settings });
@@ -189,6 +320,44 @@ export default function RoomPage() {
   };
 
   const clearBufferedStrokes = useCallback(() => setBufferedStrokes(null), []);
+
+  const handleSendMessage = useCallback(
+    (text) => {
+      if (!socket) return;
+      if (roomState?.game?.phase === 'drawing' && !isDrawerNow() && !selfHasGuessed()) {
+        socket.emit('guess', { guess: text });
+      } else {
+        socket.emit('chat', { text });
+      }
+    },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [socket, roomState?.game?.phase, roomState?.game?.drawerId, roomState?.players, sessionId]
+  );
+
+  const isDrawerNow = () => roomState?.game?.drawerId === sessionId;
+  const selfHasGuessed = () => Boolean(roomState?.players?.find((p) => p.id === sessionId)?.hasGuessed);
+
+  const handleChooseWord = useCallback(
+    (word) => {
+      socket?.emit('word_chosen', { word }, (res) => {
+        if (!res?.ok && res?.error?.message) {
+          addToast(res.error.message, 'error');
+        }
+      });
+    },
+    [socket, addToast]
+  );
+
+  const handlePlayAgain = useCallback(() => {
+    socket?.emit('play_again', (res) => {
+      if (!res?.ok && res?.error?.message) {
+        addToast(res.error.message, 'error');
+      } else {
+        setMessages([]);
+        setSecretWord('');
+      }
+    });
+  }, [socket, addToast]);
 
   if (needsJoinPrompt && !roomState) {
     return <Home prefillCode={normalizedCode} />;
@@ -232,13 +401,19 @@ export default function RoomPage() {
     <GameBoard
       roomState={roomState}
       selfId={sessionId}
+      isHost={isHost}
       isDrawer={isDrawer}
       hasGuessed={hasGuessed}
-      secretWord={isDrawer || hasGuessed ? roomState.game?.maskedWord : ''}
+      secretWord={secretWord || (isDrawer || hasGuessed ? roomState.game?.maskedWord : '')}
+      wordOptions={wordOptions.length > 0 ? wordOptions : roomState.game?.wordOptions || []}
+      onChooseWord={handleChooseWord}
+      onPlayAgain={handlePlayAgain}
+      messages={messages}
+      onSendMessage={handleSendMessage}
       initialStrokes={bufferedStrokes}
       onClearInitialStrokes={clearBufferedStrokes}
-      soundEnabled={true}
-      onToggleSound={() => {}}
+      soundEnabled={soundEnabled}
+      onToggleSound={() => setSoundEnabled((v) => !v)}
       onLeave={handleLeave}
     />
   );

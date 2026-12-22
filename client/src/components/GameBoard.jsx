@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef } from 'react';
 import GameHud from './GameHud.jsx';
 import Canvas from './Canvas.jsx';
+import Chat from './Chat.jsx';
 import { useSocket } from '../context/SocketContext.jsx';
 
 const BATCH_INTERVAL_MS = 35;
@@ -11,6 +12,8 @@ export default function GameBoard({
   isDrawer,
   hasGuessed,
   secretWord,
+  messages,
+  onSendMessage,
   initialStrokes,
   onClearInitialStrokes,
   soundEnabled,
@@ -208,12 +211,13 @@ export default function GameBoard({
           onLocalClear={handleLocalClear}
         />
 
-        <aside className="studio-card game-panel chat-panel">
-          <div className="chat-header">
-            <span>Chat &amp; Guesses</span>
-          </div>
-          <div className="chat-empty">Chat panel loading...</div>
-        </aside>
+        <Chat
+          messages={messages}
+          phase={roomState.game?.phase}
+          isDrawer={isDrawer}
+          hasGuessed={hasGuessed}
+          onSendMessage={onSendMessage}
+        />
       </div>
     </div>
   );
