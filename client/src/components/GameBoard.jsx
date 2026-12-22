@@ -2,6 +2,12 @@ import { useCallback, useEffect, useRef } from 'react';
 import GameHud from './GameHud.jsx';
 import Canvas from './Canvas.jsx';
 import Chat from './Chat.jsx';
+import Leaderboard from './Leaderboard.jsx';
+import {
+  ChoosingWordOverlay,
+  RoundEndOverlay,
+  GameOverOverlay,
+} from './GameOverlays.jsx';
 import { useSocket } from '../context/SocketContext.jsx';
 
 const BATCH_INTERVAL_MS = 35;
@@ -9,9 +15,13 @@ const BATCH_INTERVAL_MS = 35;
 export default function GameBoard({
   roomState,
   selfId,
+  isHost,
   isDrawer,
   hasGuessed,
   secretWord,
+  wordOptions,
+  onChooseWord,
+  onPlayAgain,
   messages,
   onSendMessage,
   initialStrokes,
@@ -179,25 +189,11 @@ export default function GameBoard({
       />
 
       <div className="game-main-grid">
-        <aside className="studio-card game-panel players-panel">
-          <div className="players-panel-title">
-            <span>Players</span>
-            <span className="count-badge">{roomState.players.length}</span>
-          </div>
-          <div className="players-list">
-            {roomState.players.map((p, idx) => (
-              <div key={p.id} className="player-row">
-                <span className="player-rank">#{idx + 1}</span>
-                <div className="player-meta">
-                  <div className="player-name-line">
-                    <span className="player-name-text">{p.name}</span>
-                  </div>
-                  <div className="player-score-line">{p.score} pts</div>
-                </div>
-              </div>
-            ))}
-          </div>
-        </aside>
+        <Leaderboard
+          players={roomState.players}
+          drawerId={roomState.game?.drawerId}
+          selfId={selfId}
+        />
 
         <Canvas
           ref={canvasRef}
@@ -209,6 +205,25 @@ export default function GameBoard({
           onLocalStrokeEnd={handleLocalStrokeEnd}
           onLocalUndo={handleLocalUndo}
           onLocalClear={handleLocalClear}
+          overlay={
+            roomState.game?.phase === 'choosing_word' ? (
+              <ChoosingWordOverlay
+                isDrawer={isDrawer}
+                drawerName={roomState.game?.drawerName}
+                wordOptions={wordOptions}
+                onChooseWord={onChooseWord}
+              />
+            ) : roomState.game?.phase === 'round_end' ? (
+              <RoundEndOverlay summary={roomState.game?.lastRoundSummary} />
+            ) : roomState.game?.phase === 'game_over' ? (
+              <GameOverOverlay
+                results={roomState.game?.finalResults}
+                isHost={isHost}
+                onPlayAgain={onPlayAgain}
+                onLeave={onLeave}
+              />
+            ) : null
+          }
         />
 
         <Chat
