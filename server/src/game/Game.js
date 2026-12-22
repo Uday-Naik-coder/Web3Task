@@ -1,4 +1,6 @@
 import { logger } from '../utils/logger.js';
+import { GameHistory } from '../models/GameHistory.js';
+import { isDbConnected } from '../utils/db.js';
 
 export class Game {
   constructor(room, wordBank) {
@@ -276,15 +278,256 @@ export class Game {
     return { ok: true };
   }
 
-  endRound(_reason = 'time_up') {
-    this.clearTimers();
+  scheduleHints(myPhaseId) {
+    const requestedHints = Number(this.room.settings.hints) || 0;
+    if (requestedHints <= 0 || !this.secretWord) return;
+
+    const letterIndices = [];
+    for (let i = 0; i < this.secretWord.length; i++) {
+      const ch = this.secretWord[i];
+      if (ch !== ' ' && ch !== '-') letterIndices.push(i);
+    }
+    if (letterIndices.length <= 1) return;
+
+    const maxReveal = Math.max(1, Math.min(requestedHints, Math.floor(letterIndices.length * 0.55)));
+    const totalMs = this.room.settings.drawTime * 1000;
+    const intervalMs = totalMs / (maxReveal + 1);
+
+    for (let step = 1; step <= maxReveal; step++) {
+      const delay = Math.round(intervalMs * step);
+      const timer = setTimeout(() => {
+        if (this.phaseId !== myPhaseId || this.phase !== 'drawing') return;
+        this.revealOneHint(letterIndices);
+      }, delay);
+      if (timer.unref) timer.unref();
+      this.hintTimers.push(timer);
+    }
   }
 
-  async finishGame(_reason = 'completed') {
-    this.clearTimers();
-    this.phase = 'game_over';
+  revealOneHint(letterIndices) {
+    const hidden = letterIndices.filter((idx) => !this.revealedIndices.has(idx));
+    if (hidden.length === 0) return;
+
+    const pick = hidden[Math.floor(Math.random() * hidden.length)];
+    this.revealedIndices.add(pick);
     this.room.bumpVersion();
+
+    for (const player of this.room.players.values()) {
+      if (!player.connected || !player.socketId) continue;
+      if (this.isDrawer(player.sessionId) || player.hasGuessed) continue;
+
+      this.room.emitToPlayer(player.sessionId, 'hint_update', {
+        maskedWord: this.getMaskedWord(player.sessionId),
+        wordLengths: this.getWordLengths(),
+        wordHidden: false,
+        revealedCount: this.revealedIndices.size,
+        stateVersion: this.room.stateVersion,
+      });
+    }
+
+    logger.debug('hint_revealed', {
+      roomId: this.room.id,
+      revealedCount: this.revealedIndices.size,
+    });
+  }
+
+  calculateGuessScore() {
+    const totalDrawMs = Math.max(1000, this.room.settings.drawTime * 1000);
+    const remainingMs = Math.max(0, (this.phaseEndsAt || Date.now()) - Date.now());
+    const timeRatio = Math.max(0, Math.min(1, remainingMs / totalDrawMs));
+
+    const order = this.guessOrder.length + 1;
+    const base = 100;
+    const timeBonus = Math.round(timeRatio * 350);
+    const orderBonus = Math.max(0, 50 - (order - 1) * 10);
+    const guesserPoints = base + timeBonus + orderBonus;
+    const drawerPoints = 40 + Math.round(timeRatio * 30);
+
+    return { order, guesserPoints, drawerPoints, timeRatio };
+  }
+
+  awardCorrectGuess(player) {
+    if (this.phase !== 'drawing' || this.roundTransitioning) return null;
+    if (!player || player.hasGuessed || this.isDrawer(player.sessionId)) return null;
+
+    const { order, guesserPoints, drawerPoints } = this.calculateGuessScore();
+    player.hasGuessed = true;
+    player.guessTime = Date.now() - (this.phaseStartedAt || Date.now());
+    player.score += guesserPoints;
+    player.roundScore += guesserPoints;
+    this.guessOrder.push(player.sessionId);
+
+    const drawer = this.room.getPlayer(this.drawerSessionId);
+    if (drawer) {
+      drawer.score += drawerPoints;
+      drawer.roundScore += drawerPoints;
+    }
+
+    this.room.bumpVersion();
+
+    const allGuessed = this.haveAllGuessersSolved();
+    return {
+      order,
+      guesserPoints,
+      drawerPoints,
+      allGuessed,
+    };
+  }
+
+  haveAllGuessersSolved() {
+    const eligible = this.room
+      .getConnectedPlayers()
+      .filter((p) => !this.isDrawer(p.sessionId));
+    return eligible.length > 0 && eligible.every((p) => p.hasGuessed);
+  }
+
+  endRound(reason = 'time_up') {
+    if (this.roundTransitioning) return;
+    if (this.phase !== 'drawing' && this.phase !== 'choosing_word') return;
+
+    this.roundTransitioning = true;
+    this.clearTimers();
+    const myPhaseId = ++this.phaseId;
+
+    const revealedWord = this.secretWord || '';
+    const drawer = this.room.getPlayer(this.drawerSessionId);
+
+    const scoresDelta = this.room
+      .getPlayersList()
+      .map((p) => ({
+        id: p.id,
+        name: p.name,
+        avatar: p.avatar,
+        roundScore: p.roundScore,
+        score: p.score,
+        hasGuessed: p.hasGuessed,
+        isDrawer: p.id === this.drawerSessionId,
+      }))
+      .sort((a, b) => b.roundScore - a.roundScore || b.score - a.score);
+
+    this.lastRoundSummary = {
+      reason,
+      word: revealedWord,
+      round: this.round,
+      totalRounds: this.totalRounds,
+      drawerId: this.drawerSessionId,
+      drawerName: drawer?.name || 'Player',
+      scoresDelta,
+      leaderboard: this.room.getLeaderboard(),
+    };
+
+    this.phase = 'round_end';
+    this.phaseStartedAt = Date.now();
+    this.phaseEndsAt = this.phaseStartedAt + this.roundEndSeconds * 1000;
+    this.room.bumpVersion();
+
+    this.room.broadcast('round_end', {
+      ...this.lastRoundSummary,
+      phaseEndsAt: this.phaseEndsAt,
+      serverNow: Date.now(),
+      players: this.room.getPlayersList(),
+      stateVersion: this.room.stateVersion,
+    });
+
     this.room.broadcastGameState();
+
+    logger.info('round_ended', {
+      roomId: this.room.id,
+      round: this.round,
+      reason,
+      guessers: this.guessOrder.length,
+    });
+
+    this.phaseTimer = setTimeout(() => {
+      if (this.phaseId !== myPhaseId || this.phase !== 'round_end') return;
+      this.beginNextTurn();
+    }, this.roundEndSeconds * 1000);
+    if (this.phaseTimer.unref) this.phaseTimer.unref();
+  }
+
+  async finishGame(reason = 'completed') {
+    if (this.phase === 'game_over') return;
+    this.clearTimers();
+    this.phaseId += 1;
+    this.roundTransitioning = false;
+
+    this.phase = 'game_over';
+    this.endedAt = new Date();
+    this.phaseStartedAt = Date.now();
+    this.phaseEndsAt = null;
+
+    const leaderboard = this.room.getLeaderboard().map((p, idx) => ({
+      ...p,
+      rank: idx + 1,
+    }));
+
+    this.finalResults = {
+      reason,
+      winner: leaderboard[0] || null,
+      leaderboard,
+      roundsPlayed: Math.min(this.round, this.totalRounds),
+      endedAt: this.endedAt.toISOString(),
+    };
+
+    this.room.bumpVersion();
+
+    this.room.broadcast('game_over', {
+      ...this.finalResults,
+      stateVersion: this.room.stateVersion,
+    });
+    this.room.broadcastGameState();
+
+    logger.info('game_over', {
+      roomId: this.room.id,
+      reason,
+      winner: leaderboard[0]?.name || null,
+      players: leaderboard.length,
+    });
+
+    await this.persistGameHistory(leaderboard);
+  }
+
+  async persistGameHistory(leaderboard) {
+    if (!isDbConnected()) return;
+    try {
+      await GameHistory.create({
+        roomId: this.room.id,
+        settings: this.room.settings,
+        players: leaderboard.map((p) => ({
+          name: p.name,
+          score: p.score,
+          rank: p.rank,
+        })),
+        winnerName: leaderboard[0]?.name || '',
+        roundsPlayed: Math.min(this.round, this.totalRounds),
+        startedAt: this.startedAt || new Date(),
+        endedAt: this.endedAt || new Date(),
+      });
+      logger.info('game_history_saved', { roomId: this.room.id });
+    } catch (err) {
+      logger.warn('game_history_save_failed', { roomId: this.room.id, error: err.message });
+    }
+  }
+
+  handlePlayerRemoved(removedSessionId) {
+    if (!this.isActive()) return;
+
+    const connected = this.room.getConnectedPlayers();
+    if (connected.length < 2) {
+      this.finishGame('insufficient_players');
+      return;
+    }
+
+    if (this.drawerSessionId === removedSessionId) {
+      if (this.phase === 'choosing_word' || this.phase === 'drawing') {
+        this.endRound('drawer_left');
+      }
+      return;
+    }
+
+    if (this.phase === 'drawing' && this.haveAllGuessersSolved()) {
+      this.endRound('all_guessed');
+    }
   }
 
   resetToLobby() {
