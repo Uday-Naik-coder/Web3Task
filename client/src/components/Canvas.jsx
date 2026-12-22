@@ -59,6 +59,7 @@ const Canvas = forwardRef(function Canvas(
     onLocalStrokeEnd,
     onLocalUndo,
     onLocalClear,
+    hasGuessed = false,
     overlay = null,
   },
   ref
@@ -331,6 +332,7 @@ const Canvas = forwardRef(function Canvas(
         />
         {!overlay && (
           <div className="canvas-status-chip">
+            {canDraw && <span className="drawer-chip-dot" />}
             {canDraw ? (tool === 'eraser' ? 'Eraser active' : 'Your turn to draw') : `${drawerName || 'Player'} is drawing`}
           </div>
         )}
@@ -417,8 +419,10 @@ const Canvas = forwardRef(function Canvas(
           </div>
         </div>
       ) : (
-        <div className="studio-card toolbar-card toolbar-locked">
-          Guess the drawing in the chat box on the right!
+        <div className={`studio-card toolbar-card toolbar-locked ${hasGuessed ? 'guessed' : ''}`}>
+          {hasGuessed
+            ? 'You nailed it! Hang out in private chat while others guess.'
+            : 'Guess the drawing in the chat box on the right!'}
         </div>
       )}
     </div>

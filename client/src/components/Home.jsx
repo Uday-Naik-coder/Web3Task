@@ -5,7 +5,7 @@ import { AvatarCustomizer, randomAvatar } from './Avatar.jsx';
 import { loadStoredProfile, saveStoredProfile, useSocket } from '../context/SocketContext.jsx';
 import { useToast } from '../context/ToastContext.jsx';
 
-export default function Home({ prefillCode = '' }) {
+export default function Home({ prefillCode = '', onJoined }) {
   const navigate = useNavigate();
   const { socket, connectionStatus } = useSocket();
   const { addToast } = useToast();
@@ -67,7 +67,11 @@ export default function Home({ prefillCode = '' }) {
         return;
       }
       addToast(`Joined room ${res.roomId}!`, 'success');
-      navigate(`/room/${res.roomId}`, { state: { initialState: res.state } });
+      if (onJoined) {
+        onJoined(res.state);
+      } else {
+        navigate(`/room/${res.roomId}`, { state: { initialState: res.state } });
+      }
     });
   };
 

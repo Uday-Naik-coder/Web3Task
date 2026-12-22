@@ -360,7 +360,15 @@ export default function RoomPage() {
   }, [socket, addToast]);
 
   if (needsJoinPrompt && !roomState) {
-    return <Home prefillCode={normalizedCode} />;
+    return (
+      <Home
+        prefillCode={normalizedCode}
+        onJoined={(state) => {
+          joinedRef.current = true;
+          applyRoomState(state);
+        }}
+      />
+    );
   }
 
   if (!roomState) {

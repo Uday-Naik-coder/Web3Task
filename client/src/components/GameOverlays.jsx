@@ -1,7 +1,30 @@
+import { useEffect, useState } from 'react';
 import { Crown, LogOut, Pencil, RotateCcw, Trophy } from 'lucide-react';
 import { Avatar } from './Avatar.jsx';
+import { useSocket } from '../context/SocketContext.jsx';
 
-export function ChoosingWordOverlay({ isDrawer, drawerName, wordOptions, onChooseWord }) {
+export function ChoosingWordOverlay({
+  isDrawer,
+  drawerName,
+  wordOptions,
+  phaseEndsAt,
+  onChooseWord,
+}) {
+  const { getServerNow } = useSocket();
+  const [pct, setPct] = useState(100);
+
+  useEffect(() => {
+    if (!phaseEndsAt) return;
+    const totalMs = 15_000;
+    const tick = () => {
+      const left = Math.max(0, phaseEndsAt - getServerNow());
+      setPct(Math.max(0, Math.min(100, (left / totalMs) * 100)));
+    };
+    tick();
+    const id = window.setInterval(tick, 180);
+    return () => window.clearInterval(id);
+  }, [phaseEndsAt, getServerNow]);
+
   return (
     <div className="canvas-overlay" role="dialog" aria-label="Word selection">
       <div className="overlay-card">
@@ -33,6 +56,9 @@ export function ChoosingWordOverlay({ isDrawer, drawerName, wordOptions, onChoos
             </p>
           </>
         )}
+        <div className="choice-progress-track" aria-hidden="true">
+          <div className="choice-progress-fill" style={{ width: `${pct}%` }} />
+        </div>
       </div>
     </div>
   );

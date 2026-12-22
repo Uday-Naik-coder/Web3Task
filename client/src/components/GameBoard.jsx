@@ -200,6 +200,7 @@ export default function GameBoard({
           canDraw={canDraw}
           drawerName={roomState.game?.drawerName || ''}
           playerId={selfId}
+          hasGuessed={hasGuessed}
           onLocalStrokeStart={handleLocalStrokeStart}
           onLocalStrokePoints={handleLocalStrokePoints}
           onLocalStrokeEnd={handleLocalStrokeEnd}
@@ -211,6 +212,7 @@ export default function GameBoard({
                 isDrawer={isDrawer}
                 drawerName={roomState.game?.drawerName}
                 wordOptions={wordOptions}
+                phaseEndsAt={roomState.game?.phaseEndsAt}
                 onChooseWord={onChooseWord}
               />
             ) : roomState.game?.phase === 'round_end' ? (
