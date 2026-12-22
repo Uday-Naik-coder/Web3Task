@@ -9,6 +9,8 @@ import { Server } from 'socket.io';
 import { logger } from './utils/logger.js';
 import { connectDB, disconnectDB, isDbConnected } from './utils/db.js';
 import { ensureWordsSeeded } from './words/seed.js';
+import { RoomManager } from './game/RoomManager.js';
+import { MessageHandler } from './game/MessageHandler.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -83,22 +85,25 @@ export function createAppServer(options = {}) {
     maxHttpBufferSize: 256 * 1024,
   });
 
+  const roomManager = new RoomManager(io, {
+    reconnectGraceMs: options.reconnectGraceMs,
+    wordBank: options.wordBank,
+  });
+  const messageHandler = new MessageHandler(io, roomManager);
+
   io.on('connection', (socket) => {
-    logger.info('socket_connected', { socketId: socket.id });
-    socket.on('disconnect', (reason) => {
-      logger.info('socket_disconnected', { socketId: socket.id, reason });
-    });
+    messageHandler.attach(socket);
   });
 
   const port = options.port ?? PORT;
-  return { app, httpServer, io, port };
+  return { app, httpServer, io, port, roomManager, messageHandler };
 }
 
 const isDirectRun =
   process.argv[1] && path.resolve(process.argv[1]) === path.resolve(__filename);
 
 if (isDirectRun) {
-  const { httpServer, io, port } = createAppServer();
+  const { httpServer, io, port, roomManager } = createAppServer();
 
   (async () => {
     const dbOk = await connectDB();
@@ -117,6 +122,7 @@ if (isDirectRun) {
     shuttingDown = true;
     logger.info('server_shutdown_start', { signal });
 
+    roomManager.destroyAll();
     io.close(async () => {
       await disconnectDB().catch((err) =>
         logger.error('mongodb_disconnect_error', { error: err.message })
