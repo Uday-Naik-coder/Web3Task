@@ -1,0 +1,46 @@
+:root {
+  /* Playful Studio Palette */
+  --bg-deep: #243b94;
+  --bg-mid: #3a59d4;
+  --bg-dot: rgba(255, 255, 255, 0.14);
+
+  --surface: #ffffff;
+  --surface-soft: #f3f6ff;
+  --surface-muted: #e9eefb;
+  --canvas-bg: #ffffff;
+
+  --ink: #1b2238;
+  --ink-soft: #4c5875;
+  --ink-muted: #7c87a3;
+  --border: #1b2238;
+  --border-subtle: #d6dff5;
+
+  --primary: #ff6b4a;
+  --primary-dark: #e04d2c;
+  --secondary: #4a6cf7;
+  --secondary-dark: #314ec9;
+  --success: #12b886;
+  --success-soft: #e6fcf5;
+  --warning: #f59f00;
+  --warning-soft: #fff9db;
+  --danger: #fa5252;
+  --danger-soft: #fff5f5;
+  --guessed: #5c7cfa;
+  --guessed-soft: #edf2ff;
+  --crown: #fcc419;
+
+  /* Typography */
+  --font-display: 'Fredoka', system-ui, sans-serif;
+  --font-body: 'Nunito', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+
+  /* Radii & Shadows */
+  --radius-sm: 10px;
+  --radius-md: 16px;
+  --radius-lg: 22px;
+  --radius-pill: 999px;
+
+  --shadow-card: 0 8px 0 rgba(20, 30, 68, 0.22), 0 16px 32px rgba(20, 30, 68, 0.22);
+  --shadow-btn: 0 4px 0 rgba(27, 34, 56, 0.26);
+  --shadow-sm: 0 3px 0 rgba(27, 34, 56, 0.14);
+}
