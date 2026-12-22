@@ -1,4 +1,5 @@
 import GameHud from './GameHud.jsx';
+import Canvas from './Canvas.jsx';
 
 export default function GameBoard({
   roomState,
@@ -10,6 +11,8 @@ export default function GameBoard({
   onToggleSound,
   onLeave,
 }) {
+  const canDraw = isDrawer && roomState.game?.phase === 'drawing';
+
   return (
     <div className="game-shell">
       <GameHud
@@ -44,11 +47,11 @@ export default function GameBoard({
           </div>
         </aside>
 
-        <section className="canvas-stage-wrap">
-          <div className="canvas-card" style={{ display: 'grid', placeItems: 'center' }}>
-            <p style={{ color: 'var(--ink-muted)', fontWeight: 700 }}>Drawing canvas loading...</p>
-          </div>
-        </section>
+        <Canvas
+          canDraw={canDraw}
+          drawerName={roomState.game?.drawerName || ''}
+          playerId={selfId}
+        />
 
         <aside className="studio-card game-panel chat-panel">
           <div className="chat-header">
